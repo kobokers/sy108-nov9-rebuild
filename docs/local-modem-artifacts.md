@@ -28,7 +28,7 @@ The Python scripts `sy108_b28_agc_candidate.py` and `sy108_b28_common_candidate.
 
 ## LuCI files
 
-The local `sy108-dashboard-v4/` folder is a separate UI overlay with its own payload, installer, rollback path, and tests. It is not a modem runtime image. The B28 source patch in this repository changes the UDX Cellular band selector and its LTE band-mask handling.
+The [V4 dashboard overlay](../sy108-dashboard-v4/README.md) is a separate UI update with payload, installer, rollback path, and tests. It is not a modem runtime image and is not integrated into the baseline sysupgrade workflow. The B28 source patch in this repository changes the UDX Cellular band selector and its LTE band-mask handling.
 
 ## Publishing and handling
 

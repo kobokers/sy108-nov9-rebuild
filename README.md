@@ -52,3 +52,7 @@ The full OpenWrt build can take several hours. The B28 APK artifact is marked ex
 - `.github/workflows/reproduce-sy108-nov9.yml` — pinned baseline Main image rebuild.
 - `.github/workflows/build-b28-cellular-apks.yml` — experimental B28 controller APK build.
 - `SY108_B28_LuCI_Mask_Fix.patch` — B28 controller and LuCI changes.
+
+## LuCI dashboard V4
+
+The [V4 dashboard overlay](sy108-dashboard-v4/README.md) adds the compact UDX Overview interface and its tabbed LuCI sections. It includes the baseline and updated UI files, a guarded installer with rollback, and local UI checks. This overlay is separate from the baseline sysupgrade workflow; it is not included in the firmware image or the experimental B28 APK workflow.
