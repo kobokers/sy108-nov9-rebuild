@@ -11,7 +11,7 @@ Start either workflow from **Actions → Run workflow**.
 | **Build SY108 Main with B28 and LuCI V4** | `SY108-UDX710-OpenWrt-25.12.5-B28-LuCI-V4-unverified` | Full `sysupgrade.bin`, main kernel image, build metadata, source revisions, and SHA-256 checksums |
 | **Build SY108 B28 and LuCI V4 Controller APKs (experimental)** | `SY108-B28-LuCI-V4-controller-APKs-experimental` | The `udx-cellular` and `luci-app-udx` packages only |
 
-The full-image workflow applies [the B28 controller patch](SY108_B28_LuCI_Mask_Fix.patch) and the V4 LuCI dashboard and CA helper overlay under [firmware-overlay](firmware-overlay/root/). The dashboard adds the compact UDX Overview with tabs, and packages the CA helper, startup service, RPC wrapper, and permissions it needs. The overlay script checks the pinned source files before changing them.
+The full-image workflow applies [the B28 controller patch](SY108_B28_LuCI_Mask_Fix.patch) and the V4 LuCI dashboard and CA helper overlay under [firmware-overlay](firmware-overlay/root/). The dashboard adds the compact UDX Overview with tabs, and packages the CA helper, boot-enabled startup service, RPC wrapper, and permissions it needs. The overlay script checks the pinned source files before changing them.
 
 The B28 APK workflow applies the same patch and overlay but only publishes the two APKs. It does not produce a full image.
 

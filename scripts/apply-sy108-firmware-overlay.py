@@ -19,6 +19,18 @@ MAKEFILE_DEPENDENCIES = (
     "  DEPENDS:=+udx-device +luci-base +luci-mod-system "
     "+luci-i18n-base-zh-cn +luci-app-sy108-system"
 )
+BUILD_MARKER = "$(eval $(call BuildPackage,luci-app-udx))"
+POSTINSTALL = """
+define Package/luci-app-udx/postinst
+#!/bin/sh
+if [ -n "$${IPKG_INSTROOT}" ]; then
+	mkdir -p "$${IPKG_INSTROOT}/etc/rc.d"
+	ln -sf ../init.d/sy108-ca "$${IPKG_INSTROOT}/etc/rc.d/S99sy108-ca"
+else
+	/etc/init.d/sy108-ca enable
+fi
+endef
+"""
 
 
 def sha256(path):
@@ -75,6 +87,11 @@ def main():
         if text.count(MAKEFILE_DEPENDENCIES) != 1:
             raise ValueError("Unexpected luci-app-udx package dependencies")
         makefile.write_text(text.replace(MAKEFILE_DEPENDENCIES, with_python, 1))
+        text = makefile.read_text()
+    if "define Package/luci-app-udx/postinst" not in text:
+        if text.count(BUILD_MARKER) != 1:
+            raise ValueError("Unexpected luci-app-udx package build marker")
+        makefile.write_text(text.replace(BUILD_MARKER, POSTINSTALL + "\n" + BUILD_MARKER, 1))
 
     for source_file in sorted(overlay.rglob("*")):
         if not source_file.is_file():
