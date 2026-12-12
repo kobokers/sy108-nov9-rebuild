@@ -1,0 +1,7 @@
+{
+  "luci-app-sy108-ca": {
+    "description": "SY108 LTE CA status and fixed configuration operations",
+    "read": {"ubus": {"sy108-ca": ["status"]}},
+    "write": {"ubus": {"sy108-ca": ["configure", "refresh"]}}
+  }
+}

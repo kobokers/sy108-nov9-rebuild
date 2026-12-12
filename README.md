@@ -1,58 +1,54 @@
-# SY108 Nov 9 OpenWrt rebuild
+# SY108 OpenWrt rebuild with B28 and LuCI V4
 
-This repository records a reproducible rebuild of the SY108-658 OpenWrt Main firmware from the source and cloud builder used for the Nov 9, 2026 installation. It also contains an experimental LTE B28 controller patch.
+This repository builds the pinned SY108-658 OpenWrt 25.12.5 source and carries the LTE B28 controller change plus the latest local LuCI V4 dashboard update.
 
-## What the workflows build
+## GitHub Actions outputs
 
-Both workflows are started manually from **GitHub → Actions → Run workflow**.
+Start either workflow from **Actions → Run workflow**.
 
-| Workflow | Output | What it contains |
+| Workflow | Artifact | Contents |
 | --- | --- | --- |
-| **Reproduce SY108 Nov 9 OpenWrt Main** | `SY108-Nov9-OpenWrt-Main-unverified` artifact | Baseline `sysupgrade.bin`, main kernel image, build metadata, source revisions, and SHA-256 checksums |
-| **Build SY108 B28 Controller APKs (experimental)** | `SY108-B28-controller-APKs-experimental` artifact | Experimental `udx-cellular` and `luci-app-udx` APKs, the applied patch, source revisions, and SHA-256 checksums |
+| **Build SY108 Main with B28 and LuCI V4** | `SY108-UDX710-OpenWrt-25.12.5-B28-LuCI-V4-unverified` | Full `sysupgrade.bin`, main kernel image, build metadata, source revisions, and SHA-256 checksums |
+| **Build SY108 B28 and LuCI V4 Controller APKs (experimental)** | `SY108-B28-LuCI-V4-controller-APKs-experimental` | The `udx-cellular` and `luci-app-udx` packages only |
 
-The B28 workflow builds the matching controller packages and **does not create a patched sysupgrade image**. It adds LTE B28 to the UDX Cellular band selector and corrects the controller's LTE band-mask handling for the additional mask word. The patch is in [SY108_B28_LuCI_Mask_Fix.patch](SY108_B28_LuCI_Mask_Fix.patch). The `_v2` copy currently has the same contents.
+The full-image workflow applies [the B28 controller patch](SY108_B28_LuCI_Mask_Fix.patch) and the V4 LuCI dashboard and CA helper overlay under [firmware-overlay](firmware-overlay/root/). The dashboard adds the compact UDX Overview with tabs, and packages the CA helper, startup service, RPC wrapper, and permissions it needs. The overlay script checks the pinned source files before changing them.
+
+The B28 APK workflow applies the same patch and overlay but only publishes the two APKs. It does not produce a full image.
+
+## What is included
+
+- LTE B28 controller support and its LuCI band selector update.
+- LuCI dashboard V4 and the CA helper that powers its carrier controls and status panel.
+- Existing CA helper logic from the local monitor V2 source.
+- Python 3 as a declared dependency of `luci-app-udx`.
+
+The experimental `nv_b28_agc_candidate`, `nv_b28_common_candidate`, runtime partition snapshots, rollback images, and diagnostic captures are **not** included in the firmware build. The workflow does not patch modem NV or calibration data.
+
+The standalone [dashboard V4 installer and rollback](sy108-dashboard-v4/README.md) remain available for updating an existing device without installing a complete image.
 
 ## Pinned source revisions
 
 - SY108 integration source: [jason-liu-4980/sy108-mainline](https://github.com/jason-liu-4980/sy108-mainline), commit `15d4ccce67e00fc04a87959ac2e7f33a3f6ca1c5`, OpenWrt `v25.12.5`.
 - Archived builder: [xuxin1955/Actions](https://github.com/xuxin1955/Actions), commit `508f6ca98e2d0edf5cac8205d162a57dd1fe5511`.
 
-The workflows pin both revisions so a later upstream update does not silently change the build inputs. The archived builder applies compatibility edits for its GitHub Actions environment. In particular, it reports a Linux kernel archive checksum mismatch as a warning and continues; this is not a source integrity verification.
+These pinned revisions make the build inputs repeatable. The archived builder currently changes a kernel archive checksum mismatch into a warning and continues; the build log will show this. That warning is not source integrity verification.
 
 ## Version observed on the SY108
 
-The LuCI **Status → Overview** page reported:
+LuCI **Status → Overview** reported OpenWrt `25.12.5 r33051-f5dae5ece4`, LuCI `HEAD detached at 128a7812` (branch `26.180.75667~128a781`), and kernel `7.3.0`. This live version report does not prove that a particular build artifact matches the installed image; compare build provenance and SHA-256 values.
 
-- Model: SY108 UDX710 CPE
-- OpenWrt: `25.12.5 r33051-f5dae5ece4`
-- LuCI: `HEAD detached at 128a7812`, branch `26.180.75667~128a781`
-- Kernel: `7.3.0`
+## Build and download
 
-This is the version reported by the connected device. It does not by itself prove that a particular GitHub Actions artifact produced or matches the installed image; compare build provenance and SHA-256 values to establish that.
+1. Open **Actions** and select **Build SY108 Main with B28 and LuCI V4**.
+2. Choose **Run workflow** on `main`.
+3. When it finishes, download the named artifact from the workflow run.
 
-## Running a build
+The full OpenWrt build can take several hours. Actions retains these artifacts for 30 days. The full image is named **unverified** because it has not been confirmed by installing and validating the produced image on the device. Verify its checksums and keep a recovery path before installation.
 
-1. Open the repository's **Actions** tab.
-2. Select the workflow to run.
-3. Choose **Run workflow** on the `main` branch.
-4. Wait for the job to finish, then download its artifact from the completed run.
+## Repository files
 
-The full OpenWrt build can take several hours. The B28 APK artifact is marked experimental; review the workflow logs and checksums before installing it. The baseline sysupgrade artifact is named **unverified** because artifact creation alone does not establish successful installation or device validation.
-
-## Validation and limitations
-
-- The B28 workflow checks the patch applies cleanly, verifies expected B28 definitions and the modem command format, and runs `git diff --check`.
-- It builds and packages only the two controller APKs. It does not flash the modem, edit NV data, or distribute a B28-patched sysupgrade image.
-- The baseline workflow packages the unmodified pinned Main build and records source provenance and image hashes.
-- Do not treat a successful build as proof that the image or experimental packages are safe for a particular device. Keep a known-good recovery path and verify the exact artifact and checksums before installation.
-
-## Repository contents
-
-- `.github/workflows/reproduce-sy108-nov9.yml` — pinned baseline Main image rebuild.
-- `.github/workflows/build-b28-cellular-apks.yml` — experimental B28 controller APK build.
-- `SY108_B28_LuCI_Mask_Fix.patch` — B28 controller and LuCI changes.
-
-## LuCI dashboard V4
-
-The [V4 dashboard overlay](sy108-dashboard-v4/README.md) adds the compact UDX Overview interface and its tabbed LuCI sections. It includes the baseline and updated UI files, a guarded installer with rollback, and local UI checks. This overlay is separate from the baseline sysupgrade workflow; it is not included in the firmware image or the experimental B28 APK workflow.
+- `.github/workflows/reproduce-sy108-nov9.yml` — full sysupgrade build with the B28 and V4 overlay.
+- `.github/workflows/build-b28-cellular-apks.yml` — experimental controller package build.
+- `scripts/apply-sy108-firmware-overlay.py` — guarded source overlay used by both workflows.
+- `firmware-overlay/root/` — LuCI V4 page, CA UI module, worker, service, RPC wrapper, and ACL.
+- `SY108_B28_LuCI_Mask_Fix.patch` — controller mask and band selector changes.

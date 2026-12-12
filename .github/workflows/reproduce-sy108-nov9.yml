@@ -1,4 +1,4 @@
-name: Reproduce SY108 Nov 9 OpenWrt Main
+name: Build SY108 Main with B28 and LuCI V4
 
 on:
   workflow_dispatch:
@@ -27,6 +27,14 @@ jobs:
           ref: 508f6ca98e2d0edf5cac8205d162a57dd1fe5511
           persist-credentials: false
 
+      - name: Checkout SY108 patch and firmware overlay
+        uses: actions/checkout@v4
+        with:
+          repository: kobokers/sy108-nov9-rebuild
+          ref: ${{ github.sha }}
+          path: sy108-assets
+          persist-credentials: false
+
       - name: Verify builder revision
         shell: bash
         run: |
@@ -34,6 +42,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$BUILDER_COMMIT"
           test -s scripts/sy108/workspace_overlay.py
           test -s diy-sy108.sh
+          test -s sy108-assets/SY108_B28_LuCI_Mask_Fix.patch
+          test -s sy108-assets/scripts/apply-sy108-firmware-overlay.py
           echo "Archived builder pinned to $BUILDER_COMMIT"
 
       - name: Free space while retaining Docker
@@ -110,6 +120,13 @@ jobs:
           cd "$SY108_OUT/openwrt-build"
           "$GITHUB_WORKSPACE/diy-sy108.sh"
 
+      - name: Apply B28 controller patch and LuCI dashboard V4
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/sy108-assets/scripts/apply-sy108-firmware-overlay.py" \
+            "$GITHUB_WORKSPACE/sy108" "$GITHUB_WORKSPACE/sy108-assets"
+
       - name: Configure and download Main dependencies
         shell: bash
         working-directory: sy108
@@ -120,7 +137,7 @@ jobs:
           (cd "$SY108_OUT/openwrt-build" && make download -j8 LINUX_SOURCE="$KARC" LINUX_SITE=file:///downloads)
           find "$SY108_OUT/openwrt-build/dl" -size -1024c -delete
 
-      - name: Build Nov 9 baseline Main
+      - name: Build Main with B28 and LuCI V4
         shell: bash
         working-directory: sy108
         run: |
@@ -136,15 +153,16 @@ jobs:
           cp "$SY108_OUT/images/main/sysupgrade.bin" deliverable/sysupgrade.bin
           cp "$SY108_OUT/images/main/boot.bin" deliverable/main-kernel.bin
           cp "$SY108_OUT/images/main/build.json" deliverable/build.json
-          printf 'builder_sha=%s\nupstream_sha=%s\nupstream_tag=v25.12.5\n' "$BUILDER_COMMIT" "$SOURCE_COMMIT" > deliverable/SOURCE.txt
+          printf 'builder_sha=%s\nupstream_sha=%s\nupstream_tag=v25.12.5\nfirmware_patch=B28_LuCI_Mask_Fix\nluci_dashboard=V4\nca_worker=monitor-v2\nmodem_nv=unchanged\n' "$BUILDER_COMMIT" "$SOURCE_COMMIT" > deliverable/SOURCE.txt
           (cd deliverable && sha256sum *.bin > SHA256SUMS.txt)
           cat deliverable/SOURCE.txt
           cat deliverable/SHA256SUMS.txt
           du -h deliverable/*
 
-      - name: Upload Main artifacts for review (not flashed)
+      - name: Upload full image for review (not flashed)
         uses: actions/upload-artifact@v4
         with:
-          name: SY108-Nov9-OpenWrt-Main-unverified
+          name: SY108-UDX710-OpenWrt-25.12.5-B28-LuCI-V4-unverified
           path: deliverable/*
           retention-days: 30
+

@@ -4,7 +4,7 @@ This note maps the modem-related files in the working folder to the firmware reb
 
 ## Full firmware versus modem partitions
 
-The full OpenWrt system image is produced by the **Reproduce SY108 Nov 9 OpenWrt Main** GitHub Actions workflow as `sysupgrade.bin`. It is not among the local `patch*-runtime*.bin` files below.
+The full OpenWrt system image is produced by the **Build SY108 Main with B28 and LuCI V4** GitHub Actions workflow as `sysupgrade.bin`. It is not among the local `patch*-runtime*.bin` files below. The full-image workflow now applies the B28 controller patch and includes the V4 dashboard with its CA helper. It does not include the experimental local NV or runtime partition candidates.
 
 The local runtime files are UDX710 modem NV/runtime partition images, not complete router firmware:
 

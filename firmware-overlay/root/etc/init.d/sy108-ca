@@ -1,0 +1,12 @@
+#!/bin/sh /etc/rc.common
+START=99
+STOP=10
+USE_PROCD=1
+start_service() {
+    procd_open_instance
+    procd_set_param command /usr/bin/python3 /usr/libexec/sy108-ca.py worker
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    # No automatic respawn: never retry an uncertain write after a crash.
+    procd_close_instance
+}
