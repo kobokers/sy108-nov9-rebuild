@@ -56,7 +56,7 @@ def main():
     source = Path(sys.argv[1]).resolve()
     assets = Path(sys.argv[2]).resolve()
     patch = assets / "SY108_B28_LuCI_Mask_Fix.patch"
-    overlay = assets / "firmware-overlay/root"
+    overlay = assets / "firmware-overlay"
     package = source / PACKAGE
     if not (source / ".git").exists() or not patch.is_file() or not overlay.is_dir():
         raise ValueError("Expected a fresh SY108 source tree and complete repository assets")
