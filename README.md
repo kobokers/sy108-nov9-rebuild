@@ -20,6 +20,17 @@ The B28 workflow builds the matching controller packages and **does not create a
 
 The workflows pin both revisions so a later upstream update does not silently change the build inputs. The archived builder applies compatibility edits for its GitHub Actions environment. In particular, it reports a Linux kernel archive checksum mismatch as a warning and continues; this is not a source integrity verification.
 
+## Version observed on the SY108
+
+The LuCI **Status → Overview** page reported:
+
+- Model: SY108 UDX710 CPE
+- OpenWrt: `25.12.5 r33051-f5dae5ece4`
+- LuCI: `HEAD detached at 128a7812`, branch `26.180.75667~128a781`
+- Kernel: `7.3.0`
+
+This is the version reported by the connected device. It does not by itself prove that a particular GitHub Actions artifact produced or matches the installed image; compare build provenance and SHA-256 values to establish that.
+
 ## Running a build
 
 1. Open the repository's **Actions** tab.
