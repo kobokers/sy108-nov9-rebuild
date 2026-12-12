@@ -11,7 +11,7 @@ OVERVIEW_SOURCE_SHA256 = (
     "0a5ae5b046f95778432fcb6e5d5bc44b8c58552dae50e5bd9552da79b29dae6d"
 )
 BUILDER_OVERVIEW_SHA256 = (
-    "1aff3d21968e0bb9480d56196da664bac1fd3b45a7dd1accbc00d486effe7f4e"
+    "af4628a91d43fa790c2c4894718c2bef9ee28b2cd5959295602a0433f854f8ec"
 )
 PACKAGE = Path("packages/luci-app-udx")
 OVERVIEW = Path("root/www/luci-static/resources/view/udx/overview.js")
